@@ -27,13 +27,6 @@ class Orchestrator:
             else:
                 return "Error: Unsupported file format. Use CSV, Parquet, or Excel."
             
-            # Save the original absolute path
-            from shellens.execution.data_store import STORAGE_DIR
-            if not os.path.exists(STORAGE_DIR):
-                os.makedirs(STORAGE_DIR)
-            with open(os.path.join(STORAGE_DIR, "source_path.txt"), "w") as f:
-                f.write(os.path.abspath(file_path))
-
             set_data(df)
             return f"Successfully loaded data from {file_path}. Shape: {df.shape}"
         except Exception as e:

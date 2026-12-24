@@ -1,5 +1,7 @@
 import pandas as pd
 import os
+import tempfile
+from pathlib import Path
 
 # Persistence path
 STORAGE_DIR = ".shellens"
@@ -24,39 +26,44 @@ def get_data():
         try:
             _active_df = pd.read_parquet(STORAGE_FILE)
             return _active_df
-        except:
-            pass
-            
-    # Fallback to default
-    _active_df = DEFAULT_DF
+        except Exception as exc:
+            raise RuntimeError("Cannot read the saved dataset. Load a fresh dataset.") from exc
+
+    _active_df = DEFAULT_DF.copy()
     return _active_df
 
+
 def set_data(df: pd.DataFrame):
+    """Publish a working snapshot without overwriting the source dataset."""
     global _active_df
-    _active_df = df
-    
-    # Save to disk for cross-command persistence
-    if not os.path.exists(STORAGE_DIR):
-        os.makedirs(STORAGE_DIR)
-    
+    folder = Path(STORAGE_FILE).parent
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=folder, suffix=".parquet", delete=False) as tmp:
+        stage = Path(tmp.name)
     try:
-        df.to_parquet(STORAGE_FILE)
-    except Exception as e:
-        print(f"Warning: Failed to persist data to disk: {e}")
-        
-    # Attempt to sync changes back to original file if present
-    try:
-        source_path_file = os.path.join(STORAGE_DIR, "source_path.txt")
-        if os.path.exists(source_path_file):
-            with open(source_path_file, "r") as f:
-                source_path = f.read().strip()
-                
-            if source_path and os.path.exists(source_path):
-                if source_path.endswith('.csv'):
-                    df.to_csv(source_path, index=False)
-                elif source_path.endswith('.parquet'):
-                    df.to_parquet(source_path)
-                elif source_path.endswith(('.xls', '.xlsx')):
-                    df.to_excel(source_path, index=False)
-    except Exception as e:
-        print(f"Warning: Failed to sync data to original source ({source_path}): {e}")
+        df.to_parquet(stage)
+        os.replace(stage, STORAGE_FILE)
+        _active_df = df.copy()
+    finally:
+        stage.unlink(missing_ok=True)
+
+
+def export_data(destination):
+    """Export a saved dataset, refusing to overwrite an existing path."""
+    dest = Path(destination)
+    if dest.suffix.lower() not in (".csv", ".parquet"):
+        raise ValueError("Choose a .csv or .parquet destination.")
+    if not Path(STORAGE_FILE).is_file():
+        raise ValueError("Load a dataset before exporting.")
+    frame = pd.read_parquet(STORAGE_FILE)
+    with dest.open("xb") as output:
+        try:
+            if dest.suffix.lower() == ".csv":
+                frame.to_csv(output, index=False)
+            else:
+                frame.to_parquet(output)
+        except Exception:
+            output.close()
+            dest.unlink(missing_ok=True)
+            raise
+    return len(frame)

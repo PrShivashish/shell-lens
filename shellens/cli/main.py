@@ -1,14 +1,28 @@
 import typer
 import os
 from dotenv import set_key, load_dotenv
-from shellens.orchestration.orchestrator import Orchestrator
+
 
 # Get absolute path for .env file
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOTENV_PATH = os.path.join(PROJECT_ROOT, ".env")
 
 app=typer.Typer(no_args_is_help=True)
-orch=Orchestrator()
+def _new_agent():
+    from shellens.orchestration.orchestrator import Orchestrator as Agent
+    return Agent()
+
+
+@app.command("export-data")
+def export_data(path: str):
+    """Save the working snapshot to a new CSV or Parquet file."""
+    from shellens.execution.data_store import export_data as save
+    try:
+        count = save(path)
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error
+    typer.echo(f"Exported {count} rows to {path}")
+
 
 @app.command()
 def chat(
@@ -36,10 +50,7 @@ def chat(
         os.environ["KAGGLE_KEY"] = kaggle_key
         set_key(DOTENV_PATH, "KAGGLE_KEY", kaggle_key)
 
-    # Re-initialize orchestrator if any configuration changed
-    if any([api_key, model_name, kaggle_username, kaggle_key]):
-        global orch
-        orch = Orchestrator()
+    orch = _new_agent()
 
     from rich.console import Console
     from rich.panel import Panel
@@ -102,7 +113,7 @@ def load_data(path: str = typer.Argument(..., help="Path to the data file (CSV, 
     """
     Load a local data file into the session context.
     """
-    result = orch.load_file(path)
+    result = _new_agent().load_file(path)
     print(result)
 
 @app.command()
@@ -110,7 +121,7 @@ def load_file(path: str = typer.Argument(..., help="Path to the data file (CSV, 
     """
     Load a local data file into the session context.
     """
-    result = orch.load_file(path)
+    result = _new_agent().load_file(path)
     print(result)
 
 @app.command()
@@ -127,7 +138,7 @@ def load_kaggle(
     if key:
         os.environ["KAGGLE_KEY"] = key
     
-    result = orch.load_kaggle(dataset)
+    result = _new_agent().load_kaggle(dataset)
     print(result)
 
 if __name__=="__main__":

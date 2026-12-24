@@ -36,6 +36,16 @@
 
 <br/>
 
+## Working copies and exports
+
+Shell Lens stores the current table as a Parquet snapshot. To write a separate copy after a transformation, run `shellens export-data reviewed.csv` or `shellens export-data reviewed.parquet`. Choose a new filename each time. A failed snapshot write leaves the previous snapshot intact.
+
+Install the project dependencies from `pyproject.toml` and pytest. Run `python -m pytest -q tests/test_snapshot.py`. These tests use temporary files and require no LLM key.
+
+**Before a wider release**
+
+Use only trusted local data and inspect generated code before execution. Isolate execution and separate user workspaces before offering a hosted version.
+
 ## ◈ What is Shell Lens?
 
 **Shell Lens** is NOT a chatbot. NOT a simple code generator. NOT just another AutoML wrapper.
