@@ -1,3 +1,21 @@
+<!-- project-guide -->
+# Shell Lens · Spreadsheet analysis
+
+[**Download release**](https://github.com/PrShivashish/shell-lens/releases/tag/v0.1.0) · [Browse source](https://github.com/PrShivashish/shell-lens/tree/main) · [Commit history](https://github.com/PrShivashish/shell-lens/commits/main/)
+
+Use a sample spreadsheet, ask for a grouped summary and check the result against the original rows. Review the working-copy behaviour before exporting.
+
+<details>
+<summary><strong>Follow the implementation</strong></summary>
+
+[shellens](./shellens) → [tests](./tests) → [generate_data.py](./generate_data.py)
+
+</details>
+
+<!-- /project-guide -->
+
+---
+
 <div align="center">
   <img src="./logo.png" alt="Shell Lens Logo" width="300"/>
   <h1>Shell Lens</h1>
