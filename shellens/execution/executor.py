@@ -1,25 +1,22 @@
-import sys
+"""Local interactive execution only. No Python sandbox is implied."""
 import io
+import sys
+from contextlib import redirect_stdout
+
 
 class Executor:
     def run(self, code: str, context: dict):
-        # redirect stdout
-        old_stdout = sys.stdout
-        new_stdout = io.StringIO()
-        sys.stdout = new_stdout
-        
+        if not sys.stdin or not sys.stdin.isatty():
+            raise PermissionError("Generated Python requires an interactive terminal.")
+        print("Review the proposed Python. It runs with your local permissions.")
+        for line in code.splitlines():
+            print(ascii(line))
+        if input("Type RUN to execute or press Enter to cancel: ").strip() != "RUN":
+            raise PermissionError("Execution cancelled.")
+        output = io.StringIO()
         try:
-            exec(code, {}, context)
-            sys.stdout = old_stdout
-            output = new_stdout.getvalue()
-            
-            # if no output, provide a summary of context changes
-            if not output:
-                # filter out private items and long strings
-                summary = {k: str(v)[:100] for k, v in context.items() if not k.startswith("__")}
-                output = f"Code executed successfully. Context summary: {summary}"
-                
-            return output
-        except Exception as e:
-            sys.stdout = old_stdout
-            return f"Execution error: {str(e)}"
+            with redirect_stdout(output):
+                exec(code, {}, context)
+        except Exception as error:
+            return f"Execution failed ({type(error).__name__})"
+        return output.getvalue() or "Execution completed."

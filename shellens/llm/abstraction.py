@@ -7,9 +7,9 @@ def get_client():
     import os
     from dotenv import load_dotenv
     load_dotenv()
-    # Using llama-3.1-8b-instant as the fixed fast model for reliability
-    model = os.getenv("GROQ_MODEL_NAME", "llama-3.1-8b-instant")
-    return ChatGroq(model=model, temperature=0)
+    # Using openai/gpt-oss-20b as the fixed fast model for reliability
+    model = os.getenv("GROQ_MODEL_NAME", "openai/gpt-oss-20b")
+    return ChatGroq(model=model, temperature=0, timeout=45, max_retries=1)
 
 def chat(prompt: str)->str:
     client = get_client()

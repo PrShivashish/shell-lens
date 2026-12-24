@@ -27,7 +27,7 @@ def export_data(path: str):
 @app.command()
 def chat(
     api_key: str = typer.Option(None, help="The Groq API key to use."),
-    model_name: str = typer.Option(None, "--model-name", help="The Groq model name to use (e.g., llama-3.1-8b-instant)."),
+    model_name: str = typer.Option(None, "--model-name", help="The Groq model name to use (e.g., openai/gpt-oss-20b)."),
     kaggle_username: str = typer.Option(None, "--kaggle-username", help="The Kaggle username to use."),
     kaggle_key: str = typer.Option(None, "--kaggle-key", help="The Kaggle API key to use.")
 ):
